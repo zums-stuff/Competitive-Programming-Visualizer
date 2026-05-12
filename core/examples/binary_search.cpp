@@ -1,0 +1,39 @@
+#include <iostream>
+#include <vector>
+
+int main() {
+    // 1. Inicialización de datos
+    std::vector<int> arr = {1, 3, 5, 7, 9, 11, 13, 15};
+    int target = 11;
+
+    // 2. Definición de punteros
+    int low = 0;
+    int high = arr.size() - 1;
+    int found_index = -1;
+
+    // 3. Lógica de Búsqueda Binaria
+    while (low <= high) {
+        // Prevenir overflow en arreglos muy grandes
+        int mid = low + (high - low) / 2;
+
+        if (arr[mid] == target) {
+            found_index = mid;
+            break; // Elemento encontrado
+        }
+        
+        if (arr[mid] < target) {
+            low = mid + 1; // Descartar mitad izquierda
+        } else {
+            high = mid - 1; // Descartar mitad derecha
+        }
+    }
+
+    // Opcional: Imprimir el resultado en consola estándar
+    if (found_index != -1) {
+        std::cout << "Elemento encontrado en el indice: " << found_index << std::endl;
+    } else {
+        std::cout << "Elemento no encontrado." << std::endl;
+    }
+
+    return 0;
+}
