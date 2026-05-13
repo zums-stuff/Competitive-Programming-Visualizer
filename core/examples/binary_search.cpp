@@ -1,10 +1,10 @@
-#include <iostream>
-#include <vector>
+#include<bits/stdc++.h>
 
 int main() {
     // 1. Inicialización de datos
-    std::vector<int> arr = {1, 3, 5, 7, 9, 11, 13, 15};
-    int target = 11;
+    std::vector<int> arr = {5, 3, 12, 9, 3426, 90};
+    sort(arr.begin(), arr.end());
+    int target = 1e9;
 
     // 2. Definición de punteros
     int low = 0;
