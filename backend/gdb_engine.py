@@ -79,15 +79,21 @@ class DebuggerSession:
         self.bin_file = cpp_file.replace(".cpp", ".out")
         self.gdbmi = None
         self.running = False
+        self.latest_stdout = ""
 
     def compile(self):
         print(f"[*] Compilando {self.cpp_file} con símbolos de depuración...")
         subprocess.run(["g++", "-g", "-O0", self.cpp_file, "-o", self.bin_file], check=True)
 
-    def start(self):
+    def start(self, input_file=None):
         self.gdbmi = GdbController()
         self.gdbmi.write(f'-file-exec-and-symbols {self.bin_file}')
         self.gdbmi.write('-break-insert main')
+        
+        # Si el usuario proporcionó una entrada, redirigimos stdin
+        if input_file and os.path.exists(input_file):
+            self.gdbmi.write(f'-gdb-set args < {input_file}')
+            
         self.gdbmi.write('-exec-run')
         self.running = True
         print("[*] Sesión GDB iniciada y pausada en main().")
@@ -105,8 +111,18 @@ class DebuggerSession:
         if not self.running:
             return False
         
+        # Limpiamos el buffer para capturar solo lo impreso en este paso específico
+        self.latest_stdout = "" 
         responses = self.gdbmi.write('-exec-next')
+        
         for res in responses:
+            # Capturar el flujo de salida estándar (stdout) del programa C++
+            if res.get('type') == 'target':
+                payload_str = res.get('payload', '')
+                # A veces GDB escapa los saltos de línea como literales '\\n' o '\\r'
+                payload_str = payload_str.replace('\\n', '\n').replace('\\r', '')
+                self.latest_stdout += payload_str
+
             if res.get('message') == 'stopped':
                 payload = res.get('payload') or {}
                 if payload.get('reason') in ['exited-normally', 'exited']:

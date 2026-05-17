@@ -4,8 +4,8 @@ from typing import Dict, Any
 import os
 import re
 
-# Importamos tu motor exacto
-from gdb_engine import DebuggerSession, parse_gdb_string
+# Añadimos 'backend.' para que Uvicorn encuentre el módulo desde la raíz
+from backend.gdb_engine import DebuggerSession, parse_gdb_string
 
 app = FastAPI()
 
@@ -14,8 +14,9 @@ current_session = None
 
 class CodePayload(BaseModel):
     code: str
+    input_text: str = ""
 
-# Parcheamos la función de parseo de gdb_engine para limpiar metadatos de vectores anidados
+# Parcheamos la función de parseo
 original_parse = parse_gdb_string
 def clean_and_parse(s):
     if isinstance(s, str):
@@ -23,33 +24,43 @@ def clean_and_parse(s):
         s = re.sub(r'(std::vector of length \d+.*?=\s*)', '', s)
     return original_parse(s)
 
-import gdb_engine
+# Importamos el módulo completo también desde backend para el parche
+from backend import gdb_engine
 gdb_engine.parse_gdb_string = clean_and_parse
 
 
 @app.post("/start")
 def start_session(payload: CodePayload):
-    """Recibe código C++, lo compila y detiene la ejecución en main()."""
+    """Recibe código C++, entrada estándar, compila y detiene la ejecución en main()."""
     global current_session
     
-    # Limpiamos sesiones anteriores si las hay
     if current_session:
         current_session.quit()
     
+    # 1. Guardar el código C++
     target_file = "workspace_target.cpp"
     with open(target_file, "w") as f:
         f.write(payload.code)
+        
+    # 2. Guardar el caso de prueba (stdin) si existe
+    input_file = "input.txt"
+    if payload.input_text:
+        with open(input_file, "w") as f:
+            f.write(payload.input_text)
+    elif os.path.exists(input_file):
+        os.remove(input_file) # Limpiar entradas anteriores
     
     current_session = DebuggerSession(target_file)
     try:
         current_session.compile()
-        current_session.start()
+        current_session.start(input_file=input_file if payload.input_text else None)
         return {
             "status": "started", 
-            "locals": current_session.get_locals()
+            "locals": current_session.get_locals(),
+            "stdout": "" # En el arranque no suele haber impresiones
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error de compilación o GDB: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
 
 @app.post("/step")
 def step_session():
@@ -60,13 +71,18 @@ def step_session():
     
     continuar = current_session.step()
     if not continuar:
-        current_session.quit()
+        # Recuperar el último stdout justo antes de salir, por si imprimió algo al final
+        final_stdout = current_session.latest_stdout if current_session else ""
+        if current_session:
+            current_session.quit()
+        global current_session
         current_session = None
-        return {"status": "finished", "locals": {}}
+        return {"status": "finished", "locals": {}, "stdout": final_stdout}
         
     return {
         "status": "running", 
-        "locals": current_session.get_locals()
+        "locals": current_session.get_locals(),
+        "stdout": current_session.latest_stdout # Enviamos lo capturado
     }
 
 @app.post("/stop")
