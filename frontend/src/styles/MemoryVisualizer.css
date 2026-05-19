@@ -1,0 +1,115 @@
+/* Contenedor padre estricto para calcular colisiones físicas */
+.memory-board-spatial { 
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-color: #0f0f0f;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Indicador de controles en la esquina inferior */
+.spatial-controls {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background-color: rgba(30, 30, 30, 0.8);
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #888;
+  pointer-events: none; /* Permite hacer click a través de él */
+  border: 1px solid #333;
+}
+
+.empty-memory {
+  color: #6a9955;
+  font-family: monospace;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 20px;
+}
+
+/* Nota: Todo el estilo de las variables (colores, fuentes, bordes) 
+  ahora es inyectado dinámicamente por D3.js en el componente React 
+  para mantener el rendimiento nativo del SVG a 60FPS.
+*/
+
+/* --- HUD de Expresiones (Más sutil y elegante) --- */
+.expression-hud {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 30, 30, 0.7); /* Menos resaltante */
+  border: 1px solid #4a4a4a;
+  border-radius: 8px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  pointer-events: none; 
+  z-index: 10;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from { top: 12%; opacity: 0; }
+  to { top: 15%; opacity: 1; }
+}
+
+.hud-keyword {
+  color: #c586c0;
+  font-family: 'Fira Code', monospace;
+  font-size: 15px;
+  margin-right: 4px;
+}
+
+.hud-operator {
+  color: #a0a0a0; /* Operadores grises en lugar de naranjas */
+  font-family: 'Fira Code', monospace;
+  font-size: 16px;
+}
+
+.hud-arrow {
+  color: #ff9d00;
+  font-family: monospace;
+  font-size: 16px;
+  margin: 0 4px;
+}
+
+.ghost-node {
+  display: flex;
+  flex-direction: column;
+  background: rgba(40, 40, 40, 0.6); /* Más translúcido */
+  border: 1px solid #4d4d4d;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 35px;
+}
+
+.empty-ghost {
+  border-style: dashed;
+  opacity: 0.6;
+}
+
+.ghost-name {
+  background: rgba(0, 0, 0, 0.4);
+  color: #569cd6;
+  font-size: 9px; /* Letra más pequeña */
+  font-family: monospace;
+  text-align: center;
+  padding: 2px 4px;
+}
+
+.ghost-value {
+  color: #cecece;
+  font-size: 13px; /* Valor más pequeño */
+  font-family: 'Fira Code', monospace;
+  text-align: center;
+  padding: 4px 6px;
+}

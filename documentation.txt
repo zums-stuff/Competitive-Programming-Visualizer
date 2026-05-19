@@ -1,0 +1,2 @@
+--- ¿Cómo extraemos la memoria sin modificar el código C++? ---
+Usamos el protocolo GDB Machine Interface (GDB/MI) a través de la librería pygdbmi. Cuando el programa choca con un Breakpoint, enviamos el comando -stack-list-variables 1. Esto fuerza al depurador a leer el Stack Frame actual de la memoria RAM y devolvernos un diccionario JSON-like con todas las variables locales instanciadas y sus valores en crudo, eliminando la necesidad de que el LLM inyecte funciones de registro.
